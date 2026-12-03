@@ -1,0 +1,3823 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Snake</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  background:
+    radial-gradient(circle at 20% 20%,rgba(0,255,0,.08),transparent 30%),
+    radial-gradient(circle at 80% 80%,rgba(255,255,0,.07),transparent 30%),
+    #050805;
+  color:#eaff00;
+  overflow-y:auto;
+  overflow-x:hidden;
+  touch-action:manipulation;
+}
+
+button,input{
+  font:inherit;
+}
+
+button{cursor:pointer}
+
+.page{
+  width:min(1400px,96%);
+  margin:auto;
+  padding:30px 0 80px;
+}
+
+h1{
+  text-align:center;
+  margin:5px 0 8px;
+  font-size:clamp(32px,6vw,62px);
+  color:#dfff00;
+  text-shadow:0 0 8px #dfff00,0 0 25px #7cff00;
+}
+
+.subtitle{
+  text-align:center;
+  color:#baff00;
+  margin-bottom:25px;
+}
+
+.game-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 360px;
+  gap:24px;
+  align-items:start;
+}
+
+.game-panel,.panel{
+  background:rgba(8,15,8,.94);
+  border:2px solid #76ff00;
+  border-radius:18px;
+  box-shadow:0 0 15px rgba(100,255,0,.35),
+             inset 0 0 20px rgba(120,255,0,.04);
+}
+
+.game-panel{
+  padding:20px;
+  text-align:center;
+}
+
+canvas{
+  display:block;
+  width:min(500px,100%);
+  height:auto;
+  margin:auto;
+  background:radial-gradient(circle,#152015 0%,#050805 75%);
+  border:3px solid #dfff00;
+  border-radius:10px;
+  box-shadow:0 0 12px #dfff00,0 0 35px rgba(100,255,0,.5);
+  touch-action:none;
+}
+
+.score{
+  margin-top:15px;
+  font-size:25px;
+  font-weight:bold;
+}
+
+.game-status{
+  min-height:24px;
+  margin-top:8px;
+  color:#baff00;
+}
+
+.controls{
+  margin-top:12px;
+  color:#dfff00;
+  font-weight:bold;
+}
+
+.touch-controls{
+  display:none;
+  width:190px;
+  margin:16px auto 4px;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+.touch-row{
+  display:flex;
+  justify-content:center;
+}
+
+.touch-button{
+  width:58px;
+  height:52px;
+  margin:4px;
+  border:2px solid #dfff00;
+  border-radius:12px;
+  background:#101b08;
+  color:#dfff00;
+  font-size:24px;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.touch-button:active{
+  transform:scale(.94);
+  background:#243d0c;
+}
+
+.touch-hint{
+  display:none;
+  color:#9dff00;
+  font-size:13px;
+  margin-top:5px;
+}
+
+.side-column{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.panel{
+  padding:18px;
+}
+
+.panel h2{
+  margin:0 0 14px;
+  color:#dfff00;
+  font-size:22px;
+}
+
+.shop-item{
+  border:1px solid #5d9f00;
+  border-radius:12px;
+  padding:14px;
+  margin-bottom:12px;
+  background:rgba(40,70,10,.25);
+}
+
+.shop-title{
+  font-weight:bold;
+  color:#eaff00;
+  margin-bottom:6px;
+}
+
+.shop-description{
+  font-size:13px;
+  color:#b9c99c;
+  line-height:1.4;
+  margin-bottom:8px;
+}
+
+.shop-cost{
+  color:#fff;
+  font-size:13px;
+  margin-bottom:8px;
+}
+
+.shop-button,.admin-button,.primary-button,
+.danger-button,.small-button{
+  border:2px solid #baff00;
+  border-radius:9px;
+  background:#102008;
+  color:#eaff00;
+  padding:9px 12px;
+  font-weight:bold;
+}
+
+.shop-button:hover,.admin-button:hover,
+.primary-button:hover,.small-button:hover{
+  background:#203d0b;
+  box-shadow:0 0 12px rgba(180,255,0,.35);
+}
+
+.shop-button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.danger-button{
+  border-color:#ff4949;
+  color:#ff7777;
+}
+
+.danger-button:hover{
+  background:#3a0c0c;
+}
+
+.level-text{
+  color:#91ff00;
+  font-size:13px;
+  margin-top:6px;
+}
+
+.chat-box{
+  height:300px;
+  overflow-y:auto;
+  border:1px solid #557b18;
+  border-radius:10px;
+  padding:9px;
+  background:#050805;
+}
+
+.chat-message{
+  padding:7px;
+  margin-bottom:6px;
+  border-radius:7px;
+  background:rgba(80,120,20,.13);
+  word-wrap:break-word;
+}
+
+.mod-message{
+  border-left:3px solid #ffd900;
+  background:rgba(255,215,0,.08);
+}
+
+.chat-name{
+  font-weight:bold;
+  color:#cfff00;
+}
+
+.chat-date{
+  color:#71815d;
+  font-size:10px;
+  margin-left:5px;
+}
+
+.chat-controls{
+  display:flex;
+  gap:7px;
+  margin-top:8px;
+}
+
+.chat-controls input{
+  flex:1;
+  min-width:0;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #70b900;
+  background:#071006;
+  color:#eaff00;
+  outline:none;
+}
+
+input:focus{
+  border-color:#dfff00;
+  box-shadow:0 0 8px rgba(200,255,0,.3);
+}
+
+.status{
+  min-height:18px;
+  margin-top:7px;
+  color:#9cff00;
+  font-size:12px;
+}
+
+.username-display{
+  color:#fff;
+  margin-bottom:8px;
+}
+
+.admin-fixed{
+  position:fixed;
+  top:12px;
+  right:12px;
+  z-index:5000;
+}
+
+.warning{
+  position:fixed;
+  left:10px;
+  bottom:10px;
+  z-index:5000;
+  max-width:350px;
+  padding:9px 12px;
+  border:2px solid #ffdb00;
+  border-radius:9px;
+  background:#151500;
+  color:#fff200;
+  font-size:11px;
+  font-weight:bold;
+}
+
+.about-blank-button{
+  position:fixed;
+  right:12px;
+  bottom:12px;
+  z-index:5000;
+  padding:10px 15px;
+  border:2px solid #7dff00;
+  border-radius:9px;
+  background:#081207;
+  color:#dfff00;
+  font-weight:bold;
+}
+
+.modal-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(7px);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.modal{
+  width:min(560px,100%);
+  max-height:90vh;
+  overflow-y:auto;
+  padding:22px;
+  border:2px solid #dfff00;
+  border-radius:17px;
+  background:#071007;
+  box-shadow:0 0 25px rgba(200,255,0,.35);
+}
+
+.modal h2{
+  margin-top:0;
+  color:#dfff00;
+}
+
+.modal-actions{
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+
+.error{
+  color:#ff6666;
+  min-height:20px;
+  margin-top:8px;
+}
+
+.admin-section{
+  border:1px solid #587b22;
+  border-radius:10px;
+  padding:12px;
+  margin-top:12px;
+}
+
+.admin-section h3{
+  margin:0 0 10px;
+  color:#dfff00;
+  font-size:16px;
+}
+
+.admin-list{
+  max-height:250px;
+  overflow-y:auto;
+}
+
+.admin-row{
+  padding:9px;
+  margin-bottom:7px;
+  border-radius:8px;
+  background:rgba(80,100,20,.15);
+  border:1px solid #34491b;
+}
+
+.admin-row-title{
+  color:#fff;
+  font-weight:bold;
+  margin-bottom:5px;
+}
+
+.admin-row-actions{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+
+.small-button{
+  font-size:12px;
+  padding:6px 9px;
+}
+
+.account-info{
+  color:#aaa;
+  font-size:12px;
+  line-height:1.5;
+  white-space:pre-line;
+}
+
+.empty{
+  color:#777;
+  font-size:13px;
+}
+
+@media(max-width:1000px){
+  .game-layout{
+    grid-template-columns:1fr;
+  }
+
+  .touch-controls{
+    display:block;
+  }
+
+  .touch-hint{
+    display:block;
+  }
+
+  .warning{
+    bottom:65px;
+  }
+}
+
+@media(max-width:600px){
+  .page{
+    width:94%;
+    padding-top:55px;
+  }
+
+  .game-panel,.panel{
+    padding:13px;
+  }
+
+  .chat-controls{
+    flex-direction:column;
+  }
+
+  .warning{
+    max-width:260px;
+  }
+}
+
+/* ===== BABY BLUE Y2K GLASS THEME ===== */
+:root{
+  --ice:#eafaff;
+  --blue:#9be7ff;
+  --blue2:#58c8f2;
+  --deep:#123b59;
+  --glass:rgba(225,248,255,.72);
+  --line:rgba(105,205,245,.72);
+  --shadow:0 18px 48px rgba(35,135,185,.18), inset 0 1px 0 rgba(255,255,255,.9);
+}
+html,body{min-height:100%;background:#eafaff;color:#174b69}
+body{
+  font-family:Arial,sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,255,255,.98),transparent 27%),
+    radial-gradient(circle at 88% 18%,rgba(117,220,255,.42),transparent 30%),
+    radial-gradient(circle at 50% 100%,rgba(174,235,255,.75),transparent 42%),
+    linear-gradient(135deg,#effcff,#c8efff 48%,#eafaff);
+  color:#174b69;
+}
+.page{width:min(1400px,96%);padding:30px 0 80px}
+h1{
+  color:#168fc4;
+  text-shadow:0 2px 0 #fff,0 8px 24px rgba(50,170,220,.3);
+  letter-spacing:-1.5px;
+}
+.subtitle,.controls,.game-status{color:#347d9e}
+.game-layout{gap:24px}
+.game-panel,.panel{
+  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(213,244,255,.62));
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:24px;
+  box-shadow:var(--shadow),0 0 0 1px rgba(106,201,238,.24);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.game-panel{padding:20px}
+canvas{
+  background:
+    radial-gradient(circle at 50% 40%,#e9fbff 0%,#b9eaff 75%);
+  border:3px solid rgba(255,255,255,.95);
+  border-radius:20px;
+  box-shadow:0 0 0 1px #72cdec,0 12px 34px rgba(48,153,198,.22);
+}
+.score{color:#147fac}
+.shop-item,.admin-row,.admin-section{
+  background:rgba(255,255,255,.48);
+  border:1px solid rgba(95,190,228,.38);
+  border-radius:16px;
+}
+.shop-title,.panel h2,.admin-section h3,.admin-row-title{color:#147fac}
+.shop-description,.account-info{color:#527e92}
+.shop-cost{color:#235e7c}
+.shop-button,.admin-button,.primary-button,.danger-button,.small-button,
+.about-blank-button{
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:12px;
+  background:linear-gradient(145deg,#b9efff,#78d4f5);
+  color:#105879;
+  box-shadow:0 5px 14px rgba(44,153,196,.18),inset 0 1px 0 #fff;
+  font-weight:700;
+}
+.shop-button:hover,.admin-button:hover,.primary-button:hover,.small-button:hover,
+.about-blank-button:hover{
+  background:linear-gradient(145deg,#d9f8ff,#8cdef8);
+  box-shadow:0 7px 20px rgba(44,153,196,.26),inset 0 1px 0 #fff;
+}
+.shop-button:disabled{opacity:.42}
+.danger-button{background:linear-gradient(145deg,#ffe3e9,#ffb9c8);color:#963b56}
+input{
+  border:1px solid #91d7ef;
+  border-radius:12px;
+  background:rgba(255,255,255,.78);
+  color:#174b69;
+}
+input:focus{border-color:#39b7e8;box-shadow:0 0 0 3px rgba(57,183,232,.15)}
+.chat-box{
+  background:rgba(242,252,255,.8);
+  border:1px solid #a6dff2;
+  border-radius:14px;
+}
+.chat-message{background:rgba(157,224,247,.22)}
+.chat-name,.username-display{color:#147fac}
+.chat-date,.empty{color:#6b91a3}
+.level-text,.status{color:#3986a5}
+.touch-button{
+  border:1px solid #fff;
+  border-radius:15px;
+  background:linear-gradient(145deg,#d8f7ff,#8bdcf7);
+  color:#12658a;
+  box-shadow:0 5px 12px rgba(44,153,196,.18),inset 0 1px 0 #fff;
+}
+.touch-button:active{background:#91def8}
+.warning{
+  background:rgba(255,255,255,.88);
+  border:1px solid #f0c66e;
+  color:#8a6420;
+  border-radius:12px;
+  box-shadow:var(--shadow);
+}
+.modal-backdrop{background:rgba(27,89,119,.28);backdrop-filter:blur(12px)}
+.modal{
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(219,246,255,.94));
+  border:1px solid #fff;
+  border-radius:24px;
+  color:#174b69;
+  box-shadow:0 24px 70px rgba(25,105,145,.25),inset 0 1px 0 #fff;
+}
+.modal h2{color:#147fac}
+.error{color:#c64f70}
+.admin-list{scrollbar-color:#91d7ef transparent}
+@media(max-width:1000px){
+  .game-layout{grid-template-columns:1fr}
+  .touch-controls{display:block}
+  .touch-hint{display:block}
+  .warning{bottom:65px}
+}
+@media(max-width:600px){
+  .page{width:94%;padding-top:55px}
+  .game-panel,.panel{padding:13px}
+  .chat-controls{flex-direction:column}
+  .warning{max-width:260px}
+}
+
+</style>
+</head>
+
+<body>
+
+<button class="admin-button admin-fixed" id="adminButton">
+🔐 Admin
+</button>
+
+<div class="page">
+
+<h1>🐍 Infinite Snake</h1>
+<div class="subtitle">Eat orbs. Get points. Keep going forever.</div>
+
+<div class="game-layout">
+
+<div class="game-panel">
+
+<canvas id="gameCanvas" width="500" height="500"></canvas>
+
+<div class="score">
+Score: <span id="score">0</span>
+</div>
+
+<div class="game-status" id="gameStatus">
+Ready!
+</div>
+
+<div class="controls">
+🎮 Use W A S D keys to move
+</div>
+
+<div class="touch-controls">
+
+<div class="touch-row">
+<button class="touch-button" id="upButton">⬆️</button>
+</div>
+
+<div class="touch-row">
+<button class="touch-button" id="leftButton">⬅️</button>
+<button class="touch-button" id="downButton">⬇️</button>
+<button class="touch-button" id="rightButton">➡️</button>
+</div>
+
+<div class="touch-hint">
+Touch controls are available on smaller screens.
+</div>
+
+</div>
+
+<br>
+
+<button class="primary-button" id="resetButton">
+🔄 Reset Game
+</button>
+
+</div>
+
+<div class="side-column">
+
+<div class="panel">
+
+<h2>🛒 Shop</h2>
+
+<div class="shop-item">
+<div class="shop-title">⭐ +1 Point per Orb</div>
+<div class="shop-description">
+Increase the amount of points you get every time you collect an orb.
+</div>
+<div class="shop-cost">
+Cost: <span id="pointUpgradeCost">10</span>
+</div>
+<button class="shop-button" id="pointUpgradeButton">Buy</button>
+<div class="level-text">
+Level: <span id="pointUpgradeLevel">0</span> / 1000
+</div>
+</div>
+
+<div class="shop-item">
+<div class="shop-title">🔟 10X Everything!</div>
+<div class="shop-description">
+Multiply your points per orb by 10.
+</div>
+<div class="shop-cost">
+Cost: <span id="tenXCost">100</span>
+</div>
+<button class="shop-button" id="tenXButton">Buy</button>
+<div class="level-text">
+Level: <span id="tenXLevel">0</span> / 15
+</div>
+</div>
+
+<div class="shop-item">
+<div class="shop-title">🔮 +1 Orbs Spawn!</div>
+<div class="shop-description">
+Increase the number of orbs that exist at once.
+</div>
+<div class="shop-cost">
+Cost: <span id="orbSpawnCost">50</span>
+</div>
+<button class="shop-button" id="orbSpawnButton">Buy</button>
+<div class="level-text">
+Level: <span id="orbSpawnLevel">0</span> / 17
+</div>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>🏆 Global Leaderboard</h2>
+
+<div id="leaderboardList" class="admin-list">
+<div class="empty">Loading leaderboard...</div>
+</div>
+
+<div class="status" id="leaderboardStatus"></div>
+
+</div>
+
+<div class="panel">
+
+<h2>💬 Global Chat</h2>
+
+<div class="username-display">
+👤 <span id="currentUsernameDisplay">Loading...</span>
+</div>
+
+<div id="chatBox" class="chat-box">
+<div class="empty">Loading chat...</div>
+</div>
+
+<div class="chat-controls">
+
+<input
+id="chatInput"
+type="text"
+maxlength="300"
+placeholder="Type a message..."
+>
+
+<button class="primary-button" id="sendChatButton">
+Send
+</button>
+
+</div>
+
+<div class="status" id="chatStatus"></div>
+
+</div>
+
+</div>
+</div>
+</div>
+
+<div class="warning">
+NO INNOPOROPRIATE NAMES THEY WILL GET TAKEN DOWN IF SAWN BY A ADMIN!!!
+</div>
+
+<button class="about-blank-button" id="aboutBlankButton">
+↗ Open in about:blank
+</button>
+
+<!-- ACCOUNT MODAL -->
+
+<div class="modal-backdrop" id="accountModal">
+
+<div class="modal">
+
+<h2>👤 Game Account</h2>
+
+<div>
+Create a username to play.
+</div>
+
+<br>
+
+<input
+id="usernameInput"
+type="text"
+maxlength="20"
+autocomplete="off"
+placeholder="Username"
+>
+
+<div class="status">
+2–20 characters. Letters, numbers, spaces, _ and - only.
+</div>
+
+<div class="error" id="usernameError"></div>
+
+<div class="modal-actions">
+
+<button class="primary-button" id="createAccountButton">
+➕ Create / Enter
+</button>
+
+</div>
+
+</div>
+</div>
+
+<!-- ADMIN PASSWORD -->
+
+<div class="modal-backdrop" id="adminPasswordModal">
+
+<div class="modal">
+
+<h2>🔐 Admin Access</h2>
+
+<input
+id="adminPasswordInput"
+type="password"
+placeholder="Admin password"
+autocomplete="off"
+>
+
+<div class="error" id="adminPasswordError"></div>
+
+<div class="modal-actions">
+
+<button class="primary-button" id="unlockAdminButton">
+🔓 Unlock
+</button>
+
+<button class="small-button" id="cancelAdminButton">
+Cancel
+</button>
+
+</div>
+
+</div>
+</div>
+
+<!-- ADMIN PANEL -->
+
+<div class="modal-backdrop" id="adminModal">
+
+<div class="modal">
+
+<h2>🔓 Admin Panel</h2>
+
+<div class="admin-section"
+style="border-color:#ff3b3b;background:rgba(120,0,0,.13);">
+
+<h3>⚠️ Full Account Reset</h3>
+
+<button class="danger-button" id="deleteAllAccountsButton">
+log out and delte all acounts
+</button>
+
+<div class="status">
+Logs out all accounts and deletes all accounts,
+leaderboard statistics, and chat history.
+</div>
+
+</div>
+
+<div class="admin-section">
+
+<h3>👤 Account Management</h3>
+
+<input
+id="accountSearchInput"
+type="text"
+placeholder="Search accounts..."
+>
+
+<div class="account-info" id="accountCountText">
+Loading accounts...
+</div>
+
+<div class="admin-list" id="accountList"></div>
+
+</div>
+
+<div class="admin-section">
+
+<h3>🔄 Current Account</h3>
+
+<div class="account-info" id="currentAccountAdminInfo">
+Loading...
+</div>
+
+<div class="modal-actions">
+
+<button class="small-button" id="logoutCurrentAccountButton">
+🚪 Log Out Current Account
+</button>
+
+<button class="small-button" id="createNewAccountButton">
+➕ Log Out & Create New Account
+</button>
+
+</div>
+
+</div>
+
+<div class="admin-section">
+
+<h3>👥 User Management</h3>
+
+<input
+id="userSearchInput"
+type="text"
+placeholder="Search username..."
+>
+
+<div class="admin-list" id="userManagementList"></div>
+
+</div>
+
+<div class="admin-section">
+
+<h3>🚫 banned/muted users</h3>
+
+<div class="admin-list" id="bannedMutedList"></div>
+
+</div>
+
+<div class="admin-section">
+
+<h3>🏆 Leaderboard Management</h3>
+
+<div class="admin-list" id="adminLeaderboardList"></div>
+
+</div>
+
+<div class="admin-section">
+
+<h3>💬 Chat Management</h3>
+
+<div class="admin-list" id="adminChatList"></div>
+
+</div>
+
+<div class="modal-actions">
+
+<button class="small-button" id="refreshAdminButton">
+🔄 Refresh
+</button>
+
+<button class="small-button" id="closeAdminButton">
+Close
+</button>
+
+<button class="danger-button" id="turnOffAdminButton">
+🔐 Turn Off Admin
+</button>
+
+</div>
+
+</div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   DATABASE
+========================================================= */
+
+const LEADERBOARD_URL =
+"https://mantledb.sh/v2/infinite-snake-global/leaderboard";
+
+const CHAT_URL =
+"https://mantledb.sh/v2/infinite-snake-global/chat";
+
+const ACCOUNTS_URL =
+"https://mantledb.sh/v2/infinite-snake-global/accounts";
+
+const ADMIN_PASSWORD = "457412034";
+
+const GRID = 20;
+const TILE = 25;
+const MOVE_INTERVAL = 150;
+const STARTING_ORBS = 1;
+
+const RESERVED_MOD_NAMES = [
+"Admin",
+"GameMod",
+"Moderator",
+"Mod"
+];
+
+/* =========================================================
+   GAME STATE
+========================================================= */
+
+let snake=[
+{x:10,y:10},
+{x:9,y:10},
+{x:8,y:10}
+];
+
+let direction={x:1,y:0};
+let nextDirection={x:1,y:0};
+
+let score=0;
+
+let pointsPerOrb=1;
+let pointUpgradeLevel=0;
+
+let tenXLevel=0;
+
+let orbSpawnLevel=0;
+let orbs=[];
+
+let gameTimer=null;
+
+let adminMode=false;
+
+let currentAccount=null;
+
+let currentChatData={
+messages:[],
+usernameChanges:[],
+timeouts:[],
+bans:[],
+moderationHistory:[]
+};
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+
+const scoreEl=document.getElementById("score");
+const gameStatus=document.getElementById("gameStatus");
+
+const pointUpgradeCostEl=
+document.getElementById("pointUpgradeCost");
+
+const pointUpgradeLevelEl=
+document.getElementById("pointUpgradeLevel");
+
+const tenXCostEl=
+document.getElementById("tenXCost");
+
+const tenXLevelEl=
+document.getElementById("tenXLevel");
+
+const orbSpawnCostEl=
+document.getElementById("orbSpawnCost");
+
+const orbSpawnLevelEl=
+document.getElementById("orbSpawnLevel");
+
+const pointUpgradeButton=
+document.getElementById("pointUpgradeButton");
+
+const tenXButton=
+document.getElementById("tenXButton");
+
+const orbSpawnButton=
+document.getElementById("orbSpawnButton");
+
+const resetButton=
+document.getElementById("resetButton");
+
+const adminButton=
+document.getElementById("adminButton");
+
+const adminPasswordModal=
+document.getElementById("adminPasswordModal");
+
+const adminPasswordInput=
+document.getElementById("adminPasswordInput");
+
+const adminPasswordError=
+document.getElementById("adminPasswordError");
+
+const adminModal=
+document.getElementById("adminModal");
+
+const accountModal=
+document.getElementById("accountModal");
+
+const usernameInput=
+document.getElementById("usernameInput");
+
+const usernameError=
+document.getElementById("usernameError");
+
+const createAccountButton=
+document.getElementById("createAccountButton");
+
+const currentUsernameDisplay=
+document.getElementById("currentUsernameDisplay");
+
+const leaderboardList=
+document.getElementById("leaderboardList");
+
+const leaderboardStatus=
+document.getElementById("leaderboardStatus");
+
+const chatBox=
+document.getElementById("chatBox");
+
+const chatInput=
+document.getElementById("chatInput");
+
+const sendChatButton=
+document.getElementById("sendChatButton");
+
+const chatStatus=
+document.getElementById("chatStatus");
+
+/* =========================================================
+   ACCOUNT HELPERS
+========================================================= */
+
+function createId(){
+
+  if(
+    window.crypto &&
+    typeof window.crypto.randomUUID==="function"
+  ){
+    return window.crypto.randomUUID();
+  }
+
+  return "acct-"+Date.now().toString(36)+"-"+
+         Math.random().toString(36).slice(2);
+}
+
+function getSavedAccountId(){
+  return localStorage.getItem("infiniteSnakeAccountId");
+}
+
+function saveAccountId(id){
+  if(id){
+    localStorage.setItem("infiniteSnakeAccountId",id);
+  }else{
+    localStorage.removeItem("infiniteSnakeAccountId");
+  }
+}
+
+function clearLocalAccount(){
+  localStorage.removeItem("infiniteSnakeAccountId");
+  localStorage.removeItem("infiniteSnakeUsername");
+}
+
+/* =========================================================
+   ACCOUNTS DATABASE
+========================================================= */
+
+async function getAccounts(){
+
+  const response=await fetch(
+    ACCOUNTS_URL,
+    {cache:"no-store"}
+  );
+
+  if(response.status===404){
+
+    const empty={accounts:[]};
+
+    await fetch(
+      ACCOUNTS_URL,
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify(empty)
+      }
+    );
+
+    return [];
+  }
+
+  if(!response.ok){
+    throw new Error("Account request failed");
+  }
+
+  const data=await response.json();
+
+  return Array.isArray(data.accounts)
+    ? data.accounts
+    : [];
+}
+
+async function saveAccounts(accounts){
+
+  const response=await fetch(
+    ACCOUNTS_URL,
+    {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        accounts:accounts
+      })
+    }
+  );
+
+  if(!response.ok){
+    throw new Error("Could not save accounts");
+  }
+}
+
+/* =========================================================
+   USERNAME
+========================================================= */
+
+function isValidUsername(name){
+  return /^[a-zA-Z0-9 _-]{2,20}$/.test(name);
+}
+
+function isModeratorName(name){
+
+  return RESERVED_MOD_NAMES.some(
+    item=>item.toLowerCase()===String(name).toLowerCase()
+  );
+}
+
+/* =========================================================
+   ACCOUNT CREATION
+========================================================= */
+
+async function createAccount(username){
+
+  username=username.trim();
+
+  usernameError.textContent="";
+
+  if(!isValidUsername(username)){
+
+    usernameError.textContent=
+    "Username must be 2–20 characters and only use letters, numbers, spaces, _ or -.";
+
+    return;
+  }
+
+  if(isModeratorName(username) && !adminMode){
+
+    usernameError.textContent=
+    "That username is reserved.";
+
+    return;
+  }
+
+  createAccountButton.disabled=true;
+
+  try{
+
+    const accounts=await getAccounts();
+
+    const account={
+      id:createId(),
+      username:username,
+      createdAt:Date.now(),
+      lastLoginAt:Date.now(),
+      sessionVersion:1
+    };
+
+    accounts.push(account);
+
+    await saveAccounts(accounts);
+
+    currentAccount=account;
+
+    saveAccountId(account.id);
+
+    localStorage.setItem(
+      "infiniteSnakeUsername",
+      username
+    );
+
+    accountModal.style.display="none";
+
+    updateAccountUI();
+
+    gameStatus.textContent=
+    "👤 Welcome, "+username+"!";
+
+  }catch(error){
+
+    console.error(error);
+
+    usernameError.textContent=
+    "Could not create the account. Please try again.";
+
+  }finally{
+
+    createAccountButton.disabled=false;
+  }
+}
+
+async function loadSavedAccount(){
+
+  const savedId=getSavedAccountId();
+
+  if(!savedId){
+
+    showAccountModal();
+    return;
+  }
+
+  try{
+
+    const accounts=await getAccounts();
+
+    const account=accounts.find(
+      item=>item.id===savedId
+    );
+
+    if(!account){
+
+      clearLocalAccount();
+      showAccountModal();
+      return;
+    }
+
+    currentAccount=account;
+
+    account.lastLoginAt=Date.now();
+
+    try{
+      await saveAccounts(accounts);
+    }catch(error){}
+
+    updateAccountUI();
+
+  }catch(error){
+
+    console.error(error);
+
+    showAccountModal();
+  }
+}
+
+function showAccountModal(){
+
+  accountModal.style.display="flex";
+
+  usernameInput.value="";
+
+  setTimeout(
+    ()=>usernameInput.focus(),
+    50
+  );
+}
+
+function updateAccountUI(){
+
+  if(!currentAccount){
+
+    currentUsernameDisplay.textContent=
+    "Not logged in";
+
+    return;
+  }
+
+  let name=currentAccount.username;
+
+  if(adminMode || isModeratorName(name)){
+    name+=" 🛡️ MOD";
+  }
+
+  currentUsernameDisplay.textContent=name;
+}
+
+/* =========================================================
+   GAME
+========================================================= */
+
+function getOrbCount(){
+  return STARTING_ORBS+orbSpawnLevel;
+}
+
+function randomOrbPosition(){
+
+  return{
+    x:Math.floor(Math.random()*GRID),
+    y:Math.floor(Math.random()*GRID)
+  };
+}
+
+function positionIsSnake(position){
+
+  return snake.some(
+    part=>part.x===position.x &&
+          part.y===position.y
+  );
+}
+
+function spawnOneOrb(){
+
+  let position;
+  let attempts=0;
+
+  do{
+
+    position=randomOrbPosition();
+    attempts++;
+
+  }while(
+    positionIsSnake(position) &&
+    attempts<100
+  );
+
+  orbs.push(position);
+}
+
+function spawnAllOrbs(){
+
+  orbs=[];
+
+  for(
+    let i=0;
+    i<getOrbCount();
+    i++
+  ){
+    spawnOneOrb();
+  }
+}
+
+function setDirection(newDirection){
+
+  if(
+    newDirection.x===-direction.x &&
+    newDirection.y===-direction.y
+  ){
+    return;
+  }
+
+  nextDirection=newDirection;
+}
+
+function moveSnake(){
+
+  direction=nextDirection;
+
+  const head={
+    x:snake[0].x+direction.x,
+    y:snake[0].y+direction.y
+  };
+
+  if(head.x<0)head.x=GRID-1;
+  if(head.x>=GRID)head.x=0;
+  if(head.y<0)head.y=GRID-1;
+  if(head.y>=GRID)head.y=0;
+
+  snake.unshift(head);
+
+  let collected=0;
+
+  for(
+    let i=orbs.length-1;
+    i>=0;
+    i--
+  ){
+
+    if(
+      head.x===orbs[i].x &&
+      head.y===orbs[i].y
+    ){
+
+      orbs.splice(i,1);
+      collected++;
+    }
+  }
+
+  if(collected>0){
+
+    const gained=
+      collected*pointsPerOrb;
+
+    score+=gained;
+
+    for(
+      let i=0;
+      i<collected;
+      i++
+    ){
+      spawnOneOrb();
+    }
+
+    gameStatus.textContent=
+      "✨ +"+gained+" points!";
+
+  }else{
+
+    snake.pop();
+  }
+
+  scoreEl.textContent=score;
+
+  draw();
+}
+
+/* =========================================================
+   DRAW
+========================================================= */
+
+function draw(){
+
+  ctx.clearRect(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  ctx.strokeStyle="rgba(100,255,0,.045)";
+  ctx.lineWidth=1;
+
+  for(let i=0;i<=GRID;i++){
+
+    ctx.beginPath();
+    ctx.moveTo(i*TILE,0);
+    ctx.lineTo(i*TILE,canvas.height);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0,i*TILE);
+    ctx.lineTo(canvas.width,i*TILE);
+    ctx.stroke();
+  }
+
+  orbs.forEach((orb,index)=>{
+
+    const color=
+      index%2===0
+      ? "#dfff00"
+      : "#aaff00";
+
+    const cx=orb.x*TILE+TILE/2;
+    const cy=orb.y*TILE+TILE/2;
+
+    const gradient=
+      ctx.createRadialGradient(
+        cx,cy,2,
+        cx,cy,TILE/2
+      );
+
+    gradient.addColorStop(0,"#fff");
+    gradient.addColorStop(.25,color);
+    gradient.addColorStop(1,"rgba(100,255,0,0)");
+
+    ctx.fillStyle=gradient;
+
+    ctx.beginPath();
+    ctx.arc(
+      cx,cy,TILE*.45,
+      0,Math.PI*2
+    );
+    ctx.fill();
+  });
+
+  snake.forEach((part,index)=>{
+
+    const cx=part.x*TILE+TILE/2;
+    const cy=part.y*TILE+TILE/2;
+
+    const gradient=
+      ctx.createRadialGradient(
+        cx,cy,2,
+        cx,cy,TILE
+      );
+
+    gradient.addColorStop(
+      0,
+      index===0 ? "#dfff00" : "#208000"
+    );
+
+    gradient.addColorStop(1,"#020802");
+
+    ctx.fillStyle=gradient;
+
+    ctx.fillRect(
+      part.x*TILE+2,
+      part.y*TILE+2,
+      TILE-4,
+      TILE-4
+    );
+  });
+}
+
+/* =========================================================
+   SHOP
+========================================================= */
+
+function getPointUpgradeCost(){
+
+  if(pointUpgradeLevel>=50){
+    return 1000;
+  }
+
+  if(pointUpgradeLevel===0){
+    return 10;
+  }
+
+  return 10+pointUpgradeLevel*26;
+}
+
+function getTenXCost(){
+  return 100+tenXLevel*5000;
+}
+
+function getOrbSpawnCost(){
+  return 50+orbSpawnLevel*5000;
+}
+
+function updateShop(){
+
+  pointUpgradeCostEl.textContent=
+    adminMode ? "FREE" : getPointUpgradeCost();
+
+  pointUpgradeLevelEl.textContent=
+    pointUpgradeLevel;
+
+  tenXCostEl.textContent=
+    adminMode ? "FREE" : getTenXCost();
+
+  tenXLevelEl.textContent=
+    tenXLevel;
+
+  orbSpawnCostEl.textContent=
+    adminMode ? "FREE" : getOrbSpawnCost();
+
+  orbSpawnLevelEl.textContent=
+    orbSpawnLevel;
+
+  pointUpgradeButton.disabled=
+    !adminMode &&
+    (
+      pointUpgradeLevel>=1000 ||
+      score<getPointUpgradeCost()
+    );
+
+  tenXButton.disabled=
+    !adminMode &&
+    (
+      tenXLevel>=15 ||
+      score<getTenXCost()
+    );
+
+  orbSpawnButton.disabled=
+    !adminMode &&
+    (
+      orbSpawnLevel>=17 ||
+      score<getOrbSpawnCost()
+    );
+}
+
+pointUpgradeButton.addEventListener(
+"click",()=>{
+  if(pointUpgradeLevel>=1000&&!adminMode)return;
+
+  const cost=getPointUpgradeCost();
+
+  if(!adminMode&&score<cost)return;
+
+  if(!adminMode)score-=cost;
+
+  pointUpgradeLevel++;
+  pointsPerOrb++;
+
+  scoreEl.textContent=score;
+  updateShop();
+});
+
+tenXButton.addEventListener(
+"click",()=>{
+  if(tenXLevel>=15&&!adminMode)return;
+
+  const cost=getTenXCost();
+
+  if(!adminMode&&score<cost)return;
+
+  if(!adminMode)score-=cost;
+
+  tenXLevel++;
+  pointsPerOrb*=10;
+
+  scoreEl.textContent=score;
+  updateShop();
+});
+
+orbSpawnButton.addEventListener(
+"click",()=>{
+  if(orbSpawnLevel>=17&&!adminMode)return;
+
+  const cost=getOrbSpawnCost();
+
+  if(!adminMode&&score<cost)return;
+
+  if(!adminMode)score-=cost;
+
+  orbSpawnLevel++;
+
+  spawnOneOrb();
+
+  scoreEl.textContent=score;
+  updateShop();
+});
+
+/* =========================================================
+   LEADERBOARD
+========================================================= */
+
+async function getLeaderboard(){
+
+  const response=await fetch(
+    LEADERBOARD_URL,
+    {cache:"no-store"}
+  );
+
+  if(!response.ok){
+    throw new Error("Leaderboard request failed");
+  }
+
+  const data=await response.json();
+
+  return Array.isArray(data.scores)
+    ? data.scores
+    : [];
+}
+
+function sortScores(scores){
+
+  return scores
+    .slice()
+    .sort(
+      (a,b)=>
+        Number(b.score||0)-
+        Number(a.score||0)
+    );
+}
+
+function showLeaderboard(scores){
+
+  leaderboardList.innerHTML="";
+
+  const sorted=sortScores(scores).slice(0,10);
+
+  if(!sorted.length){
+
+    leaderboardList.innerHTML=
+    '<div class="empty">No scores yet.</div>';
+
+    return;
+  }
+
+  sorted.forEach((entry,index)=>{
+
+    const row=document.createElement("div");
+
+    row.className="admin-row";
+
+    row.textContent=
+      "#"+(index+1)+" "+
+      (entry.name||"Unknown")+
+      " — "+
+      Number(entry.score||0);
+
+    leaderboardList.appendChild(row);
+  });
+}
+
+async function loadLeaderboard(){
+
+  try{
+
+    const scores=await getLeaderboard();
+
+    showLeaderboard(scores);
+
+    leaderboardStatus.textContent=
+      "🌎 Global leaderboard loaded.";
+
+  }catch(error){
+
+    console.error(error);
+
+    leaderboardStatus.textContent=
+      "⚠️ Could not load leaderboard.";
+  }
+}
+
+/*
+  THIS IS THE IMPORTANT FIX.
+
+  The previous version had submitScore(), but resetGame()
+  never called it. Now Reset Game submits the score BEFORE
+  clearing the local score.
+*/
+
+async function submitScore(scoreToSubmit){
+
+  if(!currentAccount){
+    leaderboardStatus.textContent=
+      "⚠️ You need an account to submit a score.";
+    return false;
+  }
+
+  if(adminMode){
+    leaderboardStatus.textContent=
+      "🚫 Admin Mode scores cannot be submitted.";
+    return false;
+  }
+
+  if(scoreToSubmit<=0){
+    return true;
+  }
+
+  try{
+
+    const chatData=await getChatData();
+
+    const ban=getActiveBan(
+      currentAccount.id,
+      currentAccount.username,
+      chatData.bans
+    );
+
+    if(ban){
+
+      leaderboardStatus.textContent=
+        "🚫 You are banned from the leaderboard.";
+
+      return false;
+    }
+
+    const scores=await getLeaderboard();
+
+    scores.push({
+      name:currentAccount.username,
+      accountId:currentAccount.id,
+      score:Number(scoreToSubmit),
+      date:new Date().toISOString()
+    });
+
+    const trimmed=
+      sortScores(scores).slice(0,100);
+
+    const response=await fetch(
+      LEADERBOARD_URL,
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          scores:trimmed
+        })
+      }
+    );
+
+    if(!response.ok){
+      throw new Error("Could not save score");
+    }
+
+    leaderboardStatus.textContent=
+      "🏆 Score submitted!";
+
+    showLeaderboard(trimmed);
+
+    return true;
+
+  }catch(error){
+
+    console.error(error);
+
+    leaderboardStatus.textContent=
+      "⚠️ Could not submit score.";
+
+    return false;
+  }
+}
+
+/* =========================================================
+   RESET GAME
+========================================================= */
+
+async function resetGame(){
+
+  /*
+    SAVE THE OLD SCORE FIRST.
+    This is what fixes the leaderboard.
+  */
+
+  const oldScore=score;
+
+  if(oldScore>0){
+    resetButton.disabled=true;
+    resetButton.textContent="⏳ Saving...";
+
+    await submitScore(oldScore);
+
+    resetButton.disabled=false;
+    resetButton.textContent="🔄 Reset Game";
+  }
+
+  snake=[
+    {x:10,y:10},
+    {x:9,y:10},
+    {x:8,y:10}
+  ];
+
+  direction={x:1,y:0};
+  nextDirection={x:1,y:0};
+
+  score=0;
+
+  pointsPerOrb=1;
+  pointUpgradeLevel=0;
+
+  tenXLevel=0;
+
+  orbSpawnLevel=0;
+
+  spawnAllOrbs();
+
+  scoreEl.textContent="0";
+
+  gameStatus.textContent=
+    oldScore>0
+      ? "🏆 Score saved! Game reset."
+      : "🔄 Game reset!";
+
+  updateShop();
+  draw();
+}
+
+resetButton.addEventListener(
+"click",
+resetGame
+);
+
+/* =========================================================
+   WASD
+========================================================= */
+
+document.addEventListener(
+"keydown",
+event=>{
+
+  const active=document.activeElement;
+
+  if(
+    active &&
+    (
+      active.tagName==="INPUT" ||
+      active.tagName==="TEXTAREA" ||
+      active.tagName==="SELECT" ||
+      active.isContentEditable
+    )
+  ){
+    return;
+  }
+
+  const key=event.key.toLowerCase();
+
+  if(key==="w"){
+    setDirection({x:0,y:-1});
+  }
+
+  if(key==="s"){
+    setDirection({x:0,y:1});
+  }
+
+  if(key==="a"){
+    setDirection({x:-1,y:0});
+  }
+
+  if(key==="d"){
+    setDirection({x:1,y:0});
+  }
+});
+
+/* =========================================================
+   TOUCH
+========================================================= */
+
+function setupTouchButton(id,dir){
+
+  const button=document.getElementById(id);
+
+  button.addEventListener(
+    "touchstart",
+    event=>{
+      event.preventDefault();
+      setDirection(dir);
+    },
+    {passive:false}
+  );
+
+  button.addEventListener(
+    "click",
+    event=>{
+      event.preventDefault();
+      setDirection(dir);
+    }
+  );
+}
+
+setupTouchButton(
+"upButton",
+{x:0,y:-1}
+);
+
+setupTouchButton(
+"downButton",
+{x:0,y:1}
+);
+
+setupTouchButton(
+"leftButton",
+{x:-1,y:0}
+);
+
+setupTouchButton(
+"rightButton",
+{x:1,y:0}
+);
+
+/* =========================================================
+   SWIPE
+========================================================= */
+
+let touchStartX=0;
+let touchStartY=0;
+
+canvas.addEventListener(
+"touchstart",
+event=>{
+
+  if(!event.touches.length)return;
+
+  touchStartX=event.touches[0].clientX;
+  touchStartY=event.touches[0].clientY;
+},
+{passive:true}
+);
+
+canvas.addEventListener(
+"touchend",
+event=>{
+
+  if(!event.changedTouches.length)return;
+
+  const touch=event.changedTouches[0];
+
+  const dx=touch.clientX-touchStartX;
+  const dy=touch.clientY-touchStartY;
+
+  if(
+    Math.abs(dx)<25 &&
+    Math.abs(dy)<25
+  )return;
+
+  if(Math.abs(dx)>Math.abs(dy)){
+
+    setDirection(
+      dx>0
+        ? {x:1,y:0}
+        : {x:-1,y:0}
+    );
+
+  }else{
+
+    setDirection(
+      dy>0
+        ? {x:0,y:1}
+        : {x:0,y:-1}
+    );
+  }
+},
+{passive:true}
+);
+
+/* =========================================================
+   CHAT
+========================================================= */
+
+async function getChatData(){
+
+  const response=await fetch(
+    CHAT_URL,
+    {cache:"no-store"}
+  );
+
+  if(response.status===404){
+
+    const empty={
+      messages:[],
+      usernameChanges:[],
+      timeouts:[],
+      bans:[],
+      moderationHistory:[]
+    };
+
+    await saveChatData(empty);
+
+    return empty;
+  }
+
+  if(!response.ok){
+    throw new Error("Chat request failed");
+  }
+
+  const data=await response.json();
+
+  return{
+    messages:Array.isArray(data.messages)
+      ? data.messages:[],
+
+    usernameChanges:Array.isArray(data.usernameChanges)
+      ? data.usernameChanges:[],
+
+    timeouts:Array.isArray(data.timeouts)
+      ? data.timeouts:[],
+
+    bans:Array.isArray(data.bans)
+      ? data.bans:[],
+
+    moderationHistory:Array.isArray(data.moderationHistory)
+      ? data.moderationHistory:[]
+  };
+}
+
+async function saveChatData(data){
+
+  const response=await fetch(
+    CHAT_URL,
+    {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify(data)
+    }
+  );
+
+  if(!response.ok){
+    throw new Error("Could not save chat data");
+  }
+}
+
+function getActiveBan(accountId,username,bans){
+
+  return bans.find(
+    ban=>
+      (
+        ban.accountId &&
+        ban.accountId===accountId
+      ) ||
+      (
+        !ban.accountId &&
+        ban.name===username
+      )
+  );
+}
+
+function getActiveTimeout(accountId,username,timeouts){
+
+  const now=Date.now();
+
+  return timeouts.find(
+    timeout=>
+      Number(timeout.until||0)>now &&
+      (
+        (
+          timeout.accountId &&
+          timeout.accountId===accountId
+        ) ||
+        (
+          !timeout.accountId &&
+          timeout.name===username
+        )
+      )
+  );
+}
+
+function showChat(data){
+
+  chatBox.innerHTML="";
+
+  if(!data.messages.length){
+
+    chatBox.innerHTML=
+      '<div class="empty">No messages yet.</div>';
+
+    return;
+  }
+
+  data.messages.slice(-100).forEach(message=>{
+
+    const row=document.createElement("div");
+
+    row.className=
+      "chat-message"+
+      (message.isMod?" mod-message":"");
+
+    const name=
+      escapeHTML(message.name||"Unknown");
+
+    const text=
+      escapeHTML(message.text||"");
+
+    const date=
+      message.date
+      ? new Date(message.date).toLocaleString()
+      : "";
+
+    row.innerHTML=
+      '<span class="chat-name">'+
+      (message.isMod?"🛡️ MOD ":"")+
+      name+
+      '</span>'+
+      '<span class="chat-date">'+
+      escapeHTML(date)+
+      "</span>"+
+      "<div>"+text+"</div>";
+
+    chatBox.appendChild(row);
+  });
+
+  chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+async function loadChat(){
+
+  try{
+
+    const data=await getChatData();
+
+    currentChatData=data;
+
+    showChat(data);
+
+  }catch(error){
+
+    console.error(error);
+
+    chatStatus.textContent=
+      "⚠️ Could not load chat.";
+  }
+}
+
+async function sendChatMessage(){
+
+  if(!currentAccount)return;
+
+  const text=chatInput.value.trim();
+
+  if(!text)return;
+
+  try{
+
+    const data=await getChatData();
+
+    const ban=getActiveBan(
+      currentAccount.id,
+      currentAccount.username,
+      data.bans
+    );
+
+    if(ban){
+
+      chatStatus.textContent=
+        "🚫 You are banned from chat.";
+
+      return;
+    }
+
+    const timeout=getActiveTimeout(
+      currentAccount.id,
+      currentAccount.username,
+      data.timeouts
+    );
+
+    if(timeout){
+
+      chatStatus.textContent=
+        "⏱️ You are timed out for "+
+        formatRemaining(timeout.until-Date.now());
+
+      return;
+    }
+
+    data.messages.push({
+      name:currentAccount.username,
+      accountId:currentAccount.id,
+      text:text,
+      date:new Date().toISOString(),
+      isMod:
+        adminMode ||
+        isModeratorName(currentAccount.username)
+    });
+
+    data.messages=data.messages.slice(-100);
+
+    await saveChatData(data);
+
+    chatInput.value="";
+
+    chatStatus.textContent="Message sent.";
+
+    await loadChat();
+
+  }catch(error){
+
+    console.error(error);
+
+    chatStatus.textContent=
+      "⚠️ Could not send message.";
+  }
+}
+
+sendChatButton.addEventListener(
+"click",
+sendChatMessage
+);
+
+chatInput.addEventListener(
+"keydown",
+event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    sendChatMessage();
+  }
+});
+
+/* =========================================================
+   ADMIN
+========================================================= */
+
+adminButton.addEventListener(
+"click",
+()=>{
+
+  if(adminMode){
+
+    adminModal.style.display="flex";
+    refreshAdminPanel();
+    return;
+  }
+
+  adminPasswordInput.value="";
+  adminPasswordError.textContent="";
+
+  adminPasswordModal.style.display="flex";
+
+  setTimeout(
+    ()=>adminPasswordInput.focus(),
+    50
+  );
+});
+
+function unlockAdmin(){
+
+  if(
+    adminPasswordInput.value!==ADMIN_PASSWORD
+  ){
+
+    adminPasswordError.textContent=
+      "❌ Incorrect password.";
+
+    return;
+  }
+
+  adminMode=true;
+
+  adminPasswordModal.style.display="none";
+
+  adminButton.textContent=
+    "🔓 Turn Off Admin";
+
+  updateAccountUI();
+  updateShop();
+
+  adminModal.style.display="flex";
+
+  refreshAdminPanel();
+}
+
+document.getElementById(
+"unlockAdminButton"
+).addEventListener(
+"click",
+unlockAdmin
+);
+
+adminPasswordInput.addEventListener(
+"keydown",
+event=>{
+
+  if(event.key==="Enter"){
+    unlockAdmin();
+  }
+
+  if(event.key==="Escape"){
+    adminPasswordModal.style.display="none";
+  }
+});
+
+document.getElementById(
+"cancelAdminButton"
+).addEventListener(
+"click",
+()=>{
+  adminPasswordModal.style.display="none";
+});
+
+document.getElementById(
+"closeAdminButton"
+).addEventListener(
+"click",
+()=>{
+  adminModal.style.display="none";
+});
+
+document.getElementById(
+"turnOffAdminButton"
+).addEventListener(
+"click",
+()=>{
+  adminMode=false;
+  adminModal.style.display="none";
+  adminButton.textContent="🔐 Admin";
+  updateAccountUI();
+  updateShop();
+});
+
+/* =========================================================
+   ADMIN REFRESH
+========================================================= */
+
+async function refreshAdminPanel(){
+
+  if(!adminMode)return;
+
+  await Promise.all([
+    refreshAdminAccounts(),
+    refreshUserManagement(),
+    refreshBannedMuted(),
+    refreshAdminLeaderboard(),
+    refreshAdminChat(),
+    refreshCurrentAccountInfo()
+  ]);
+}
+
+document.getElementById(
+"refreshAdminButton"
+).addEventListener(
+"click",
+refreshAdminPanel
+);
+
+/* =========================================================
+   ADMIN ACCOUNTS
+========================================================= */
+
+async function refreshAdminAccounts(){
+
+  const list=document.getElementById("accountList");
+
+  const search=
+    document.getElementById("accountSearchInput")
+    .value.trim().toLowerCase();
+
+  list.innerHTML=
+    '<div class="empty">Loading...</div>';
+
+  try{
+
+    const accounts=await getAccounts();
+
+    const filtered=accounts.filter(
+      account=>
+        !search ||
+        account.username.toLowerCase().includes(search) ||
+        account.id.toLowerCase().includes(search)
+    );
+
+    document.getElementById(
+      "accountCountText"
+    ).textContent=
+      accounts.length+" account(s) total.";
+
+    list.innerHTML="";
+
+    if(!filtered.length){
+
+      list.innerHTML=
+        '<div class="empty">No accounts found.</div>';
+
+      return;
+    }
+
+    filtered.forEach(account=>{
+
+      const row=document.createElement("div");
+      row.className="admin-row";
+
+      const title=document.createElement("div");
+      title.className="admin-row-title";
+      title.textContent="👤 "+account.username;
+
+      const info=document.createElement("div");
+      info.className="account-info";
+      info.textContent=
+        "ID: "+account.id+
+        "\nCreated: "+
+        new Date(account.createdAt).toLocaleString();
+
+      const actions=document.createElement("div");
+      actions.className="admin-row-actions";
+
+      const enter=document.createElement("button");
+      enter.className="small-button";
+      enter.textContent="🔄 Enter Account";
+      enter.onclick=()=>adminEnterAccount(account.id);
+
+      const logout=document.createElement("button");
+      logout.className="small-button";
+      logout.textContent="🚪 Force Log Out";
+      logout.onclick=()=>forceLogoutAccount(account.id);
+
+      const del=document.createElement("button");
+      del.className="danger-button small-button";
+      del.textContent="🗑️ Delete";
+      del.onclick=()=>deleteOneAccount(account.id);
+
+      actions.append(enter,logout,del);
+
+      row.append(title,info,actions);
+
+      list.appendChild(row);
+    });
+
+  }catch(error){
+
+    console.error(error);
+
+    list.innerHTML=
+      '<div class="empty">Could not load accounts.</div>';
+  }
+}
+
+document.getElementById(
+"accountSearchInput"
+).addEventListener(
+"input",
+refreshAdminAccounts
+);
+
+async function adminEnterAccount(accountId){
+
+  try{
+
+    const accounts=await getAccounts();
+
+    const account=accounts.find(
+      item=>item.id===accountId
+    );
+
+    if(!account){
+
+      alert("Account no longer exists.");
+      return;
+    }
+
+    currentAccount=account;
+
+    saveAccountId(account.id);
+
+    localStorage.setItem(
+      "infiniteSnakeUsername",
+      account.username
+    );
+
+    updateAccountUI();
+
+    gameStatus.textContent=
+      "🔄 Admin entered account: "+
+      account.username;
+
+    refreshAdminPanel();
+
+  }catch(error){
+
+    alert("Could not enter account.");
+  }
+}
+
+async function forceLogoutAccount(accountId){
+
+  if(!confirm("Force this account to log out?")){
+    return;
+  }
+
+  try{
+
+    const accounts=await getAccounts();
+
+    const account=accounts.find(
+      item=>item.id===accountId
+    );
+
+    if(!account)return;
+
+    account.sessionVersion=
+      Number(account.sessionVersion||1)+1;
+
+    await saveAccounts(accounts);
+
+    if(
+      currentAccount &&
+      currentAccount.id===accountId
+    ){
+
+      currentAccount=null;
+      clearLocalAccount();
+      showAccountModal();
+    }
+
+    refreshAdminPanel();
+
+  }catch(error){
+
+    alert("Could not log out the account.");
+  }
+}
+
+async function deleteOneAccount(accountId){
+
+  const accounts=await getAccounts();
+
+  const account=accounts.find(
+    item=>item.id===accountId
+  );
+
+  if(!account)return;
+
+  if(
+    !confirm(
+      'Delete account "'+
+      account.username+
+      '" and its stored game data?'
+    )
+  ){
+    return;
+  }
+
+  try{
+
+    await saveAccounts(
+      accounts.filter(
+        item=>item.id!==accountId
+      )
+    );
+
+    await deleteAccountAssociatedData(
+      accountId
+    );
+
+    if(
+      currentAccount &&
+      currentAccount.id===accountId
+    ){
+
+      currentAccount=null;
+      clearLocalAccount();
+      showAccountModal();
+    }
+
+    refreshAdminPanel();
+    loadLeaderboard();
+    loadChat();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert("Could not delete the account.");
+  }
+}
+
+async function deleteAccountAssociatedData(accountId){
+
+  try{
+
+    const scores=await getLeaderboard();
+
+    const remaining=scores.filter(
+      score=>
+        !(
+          score.accountId &&
+          score.accountId===accountId
+        )
+    );
+
+    await fetch(
+      LEADERBOARD_URL,
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          scores:remaining
+        })
+      }
+    );
+
+  }catch(error){
+    console.warn(error);
+  }
+
+  try{
+
+    const data=await getChatData();
+
+    data.messages=data.messages.filter(
+      message=>
+        !(
+          message.accountId &&
+          message.accountId===accountId
+        )
+    );
+
+    data.bans=data.bans.filter(
+      ban=>
+        !(
+          ban.accountId &&
+          ban.accountId===accountId
+        )
+    );
+
+    data.timeouts=data.timeouts.filter(
+      timeout=>
+        !(
+          timeout.accountId &&
+          timeout.accountId===accountId
+        )
+    );
+
+    await saveChatData(data);
+
+  }catch(error){
+    console.warn(error);
+  }
+}
+
+/* =========================================================
+   LOGOUT CURRENT / NEW ACCOUNT
+========================================================= */
+
+document.getElementById(
+"logoutCurrentAccountButton"
+).addEventListener(
+"click",
+async()=>{
+  if(currentAccount){
+    await forceLogoutAccount(currentAccount.id);
+  }
+});
+
+document.getElementById(
+"createNewAccountButton"
+).addEventListener(
+"click",
+async()=>{
+
+  if(!currentAccount){
+
+    showAccountModal();
+    return;
+  }
+
+  try{
+
+    const accounts=await getAccounts();
+
+    const account=accounts.find(
+      item=>item.id===currentAccount.id
+    );
+
+    if(account){
+
+      account.sessionVersion=
+        Number(account.sessionVersion||1)+1;
+
+      await saveAccounts(accounts);
+    }
+
+    currentAccount=null;
+    clearLocalAccount();
+
+    adminModal.style.display="none";
+
+    showAccountModal();
+
+  }catch(error){
+
+    alert(
+      "Could not log out the current account."
+    );
+  }
+});
+
+/* =========================================================
+   FULL RESET
+========================================================= */
+
+document.getElementById(
+"deleteAllAccountsButton"
+).addEventListener(
+"click",
+deleteEverything
+);
+
+async function deleteEverything(){
+
+  if(
+    !confirm(
+      "⚠️ THIS WILL DELETE EVERYTHING.\n\n"+
+      "• Log out all accounts\n"+
+      "• Delete all accounts\n"+
+      "• Delete all leaderboard statistics\n"+
+      "• Delete all chat history\n"+
+      "• Delete moderation data\n\n"+
+      "This cannot be undone.\n\nContinue?"
+    )
+  ){
+    return;
+  }
+
+  if(
+    !confirm(
+      "FINAL WARNING:\n\n"+
+      "Delete ALL accounts, leaderboard data, and chat history?"
+    )
+  ){
+    return;
+  }
+
+  const button=
+    document.getElementById(
+      "deleteAllAccountsButton"
+    );
+
+  button.disabled=true;
+  button.textContent="Deleting...";
+
+  try{
+
+    const responses=await Promise.all([
+
+      fetch(
+        ACCOUNTS_URL,
+        {
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json"
+          },
+          body:JSON.stringify({
+            accounts:[]
+          })
+        }
+      ),
+
+      fetch(
+        LEADERBOARD_URL,
+        {
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json"
+          },
+          body:JSON.stringify({
+            scores:[]
+          })
+        }
+      ),
+
+      fetch(
+        CHAT_URL,
+        {
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json"
+          },
+          body:JSON.stringify({
+            messages:[],
+            usernameChanges:[],
+            timeouts:[],
+            bans:[],
+            moderationHistory:[]
+          })
+        }
+      )
+    ]);
+
+    if(
+      responses.some(
+        response=>!response.ok
+      )
+    ){
+      throw new Error(
+        "One or more reset requests failed."
+      );
+    }
+
+    clearLocalAccount();
+    currentAccount=null;
+
+    alert(
+      "✅ Everything has been reset.\n\n"+
+      "All accounts, leaderboard statistics, and chat history were deleted."
+    );
+
+    window.location.reload();
+
+  }catch(error){
+
+    console.error(error);
+
+    button.disabled=false;
+
+    button.textContent=
+      "log out and delte all acounts";
+
+    alert(
+      "❌ The full reset failed."
+    );
+  }
+}
+
+/* =========================================================
+   CURRENT ACCOUNT ADMIN INFO
+========================================================= */
+
+async function refreshCurrentAccountInfo(){
+
+  const element=
+    document.getElementById(
+      "currentAccountAdminInfo"
+    );
+
+  if(!currentAccount){
+
+    element.textContent=
+      "No account currently logged in.";
+
+    return;
+  }
+
+  element.textContent=
+    "Username: "+currentAccount.username+
+    "\nID: "+currentAccount.id;
+}
+
+/* =========================================================
+   USER MANAGEMENT
+========================================================= */
+
+async function refreshUserManagement(){
+
+  const list=
+    document.getElementById(
+      "userManagementList"
+    );
+
+  const search=
+    document.getElementById(
+      "userSearchInput"
+    ).value.trim().toLowerCase();
+
+  try{
+
+    const accounts=await getAccounts();
+    const data=await getChatData();
+
+    const names=new Map();
+
+    accounts.forEach(account=>{
+      names.set(
+        account.username,
+        {
+          accountId:account.id
+        }
+      );
+    });
+
+    data.messages.forEach(message=>{
+
+      if(!names.has(message.name)){
+
+        names.set(
+          message.name,
+          {
+            accountId:
+              message.accountId||null
+          }
+        );
+      }
+    });
+
+    list.innerHTML="";
+
+    const users=
+      Array.from(names.entries())
+      .filter(
+        ([name])=>
+          !search ||
+          name.toLowerCase().includes(search)
+      );
+
+    if(!users.length){
+
+      list.innerHTML=
+        '<div class="empty">No users found.</div>';
+
+      return;
+    }
+
+    users.forEach(([name,info])=>{
+
+      const row=document.createElement("div");
+      row.className="admin-row";
+
+      const title=document.createElement("div");
+      title.className="admin-row-title";
+      title.textContent=name;
+
+      const actions=document.createElement("div");
+      actions.className="admin-row-actions";
+
+      const ban=document.createElement("button");
+      ban.className="danger-button small-button";
+      ban.textContent="🚫 Ban";
+      ban.onclick=()=>banUser(name,info.accountId);
+
+      const mute=document.createElement("button");
+      mute.className="small-button";
+      mute.textContent="⏱️ Mute 60s";
+      mute.onclick=()=>timeoutUser(
+        name,
+        60,
+        info.accountId
+      );
+
+      const rename=document.createElement("button");
+      rename.className="small-button";
+      rename.textContent="✏️ Rename";
+      rename.onclick=()=>renameUser(
+        name,
+        info.accountId
+      );
+
+      const del=document.createElement("button");
+      del.className="small-button";
+      del.textContent="🗑️ Delete Chat";
+      del.onclick=()=>deleteUserMessages(
+        name,
+        info.accountId
+      );
+
+      actions.append(
+        ban,mute,rename,del
+      );
+
+      row.append(title,actions);
+
+      list.appendChild(row);
+    });
+
+  }catch(error){
+
+    console.error(error);
+  }
+}
+
+document.getElementById(
+"userSearchInput"
+).addEventListener(
+"input",
+refreshUserManagement
+);
+
+/* =========================================================
+   BAN
+========================================================= */
+
+async function banUser(username,accountId){
+
+  if(
+    currentAccount &&
+    accountId===currentAccount.id
+  ){
+
+    alert("You cannot ban the current account.");
+    return;
+  }
+
+  try{
+
+    const data=await getChatData();
+
+    if(
+      !data.bans.some(
+        ban=>
+          (
+            accountId &&
+            ban.accountId===accountId
+          ) ||
+          (
+            !accountId &&
+            !ban.accountId &&
+            ban.name===username
+          )
+      )
+    ){
+
+      data.bans.push({
+        name:username,
+        accountId:accountId||null,
+        date:new Date().toISOString(),
+        bannedBy:"Admin"
+      });
+    }
+
+    await saveChatData(data);
+
+    refreshAdminPanel();
+
+  }catch(error){
+
+    alert("Could not ban user.");
+  }
+}
+
+async function unbanUser(username,accountId){
+
+  try{
+
+    const data=await getChatData();
+
+    data.bans=data.bans.filter(
+      ban=>
+        !(
+          (
+            accountId &&
+            ban.accountId===accountId
+          ) ||
+          (
+            !accountId &&
+            !ban.accountId &&
+            ban.name===username
+          )
+        )
+    );
+
+    await saveChatData(data);
+
+    refreshAdminPanel();
+
+  }catch(error){}
+}
+
+/* =========================================================
+   MUTE
+========================================================= */
+
+async function timeoutUser(
+username,
+seconds,
+accountId
+){
+
+  seconds=Math.max(
+    30,
+    Math.min(
+      6000,
+      Number(seconds)||30
+    )
+  );
+
+  try{
+
+    const data=await getChatData();
+
+    data.timeouts.push({
+      name:username,
+      accountId:accountId||null,
+      until:Date.now()+seconds*1000,
+      date:new Date().toISOString(),
+      changedBy:"Admin"
+    });
+
+    await saveChatData(data);
+
+    refreshAdminPanel();
+
+  }catch(error){
+
+    alert("Could not mute user.");
+  }
+}
+
+async function unmuteUser(username,accountId){
+
+  try{
+
+    const data=await getChatData();
+
+    data.timeouts=data.timeouts.filter(
+      timeout=>
+        !(
+          (
+            accountId &&
+            timeout.accountId===accountId
+          ) ||
+          (
+            !accountId &&
+            !timeout.accountId &&
+            timeout.name===username
+          )
+        )
+    );
+
+    await saveChatData(data);
+
+    refreshAdminPanel();
+
+  }catch(error){}
+}
+
+/* =========================================================
+   RENAME
+========================================================= */
+
+async function renameUser(oldName,accountId){
+
+  const newName=prompt(
+    "Enter the new username:",
+    oldName
+  );
+
+  if(!newName)return;
+
+  const cleaned=newName.trim();
+
+  if(!isValidUsername(cleaned)){
+
+    alert("Invalid username.");
+    return;
+  }
+
+  try{
+
+    if(accountId){
+
+      const accounts=await getAccounts();
+
+      const account=accounts.find(
+        item=>item.id===accountId
+      );
+
+      if(account){
+
+        account.username=cleaned;
+
+        await saveAccounts(accounts);
+
+        if(
+          currentAccount &&
+          currentAccount.id===accountId
+        ){
+
+          currentAccount=account;
+
+          localStorage.setItem(
+            "infiniteSnakeUsername",
+            cleaned
+          );
+
+          updateAccountUI();
+        }
+      }
+    }
+
+    const data=await getChatData();
+
+    data.usernameChanges.push({
+      oldName:oldName,
+      newName:cleaned,
+      accountId:accountId||null,
+      date:new Date().toISOString(),
+      changedBy:"Admin"
+    });
+
+    await saveChatData(data);
+
+    refreshAdminPanel();
+
+  }catch(error){
+
+    alert("Could not rename user.");
+  }
+}
+
+/* =========================================================
+   DELETE USER CHAT
+========================================================= */
+
+async function deleteUserMessages(
+username,
+accountId
+){
+
+  if(
+    !confirm(
+      "Delete all chat messages from "+username+"?"
+    )
+  ){
+    return;
+  }
+
+  try{
+
+    const data=await getChatData();
+
+    data.messages=data.messages.filter(
+      message=>
+        !(
+          (
+            accountId &&
+            message.accountId===accountId
+          ) ||
+          (
+            !accountId &&
+            !message.accountId &&
+            message.name===username
+          )
+        )
+    );
+
+    await saveChatData(data);
+
+    await loadChat();
+
+    refreshAdminPanel();
+
+  }catch(error){
+
+    alert("Could not delete messages.");
+  }
+}
+
+/* =========================================================
+   BANNED / MUTED
+========================================================= */
+
+async function refreshBannedMuted(){
+
+  const list=
+    document.getElementById(
+      "bannedMutedList"
+    );
+
+  const data=await getChatData();
+
+  list.innerHTML="";
+
+  const activeTimeouts=
+    data.timeouts.filter(
+      item=>Number(item.until||0)>Date.now()
+    );
+
+  if(
+    !data.bans.length &&
+    !activeTimeouts.length
+  ){
+
+    list.innerHTML=
+      '<div class="empty">No banned or muted users.</div>';
+
+    return;
+  }
+
+  data.bans.forEach(ban=>{
+
+    const row=document.createElement("div");
+    row.className="admin-row";
+
+    row.textContent=
+      "🚫 Banned: "+ban.name+" ";
+
+    const button=document.createElement("button");
+
+    button.className="small-button";
+    button.textContent="Unban";
+    button.onclick=()=>unbanUser(
+      ban.name,
+      ban.accountId
+    );
+
+    row.appendChild(button);
+    list.appendChild(row);
+  });
+
+  activeTimeouts.forEach(timeout=>{
+
+    const row=document.createElement("div");
+    row.className="admin-row";
+
+    row.textContent=
+      "⏱️ Muted: "+
+      timeout.name+
+      " — "+
+      formatRemaining(
+        timeout.until-Date.now()
+      )+
+      " ";
+
+    const button=document.createElement("button");
+
+    button.className="small-button";
+    button.textContent="Unmute";
+    button.onclick=()=>unmuteUser(
+      timeout.name,
+      timeout.accountId
+    );
+
+    row.appendChild(button);
+    list.appendChild(row);
+  });
+}
+
+/* =========================================================
+   ADMIN LEADERBOARD
+========================================================= */
+
+async function refreshAdminLeaderboard(){
+
+  const list=
+    document.getElementById(
+      "adminLeaderboardList"
+    );
+
+  try{
+
+    const scores=await getLeaderboard();
+
+    list.innerHTML="";
+
+    sortScores(scores).forEach(entry=>{
+
+      const row=document.createElement("div");
+
+      row.className="admin-row";
+
+      row.textContent=
+        (entry.name||"Unknown")+
+        " — "+
+        Number(entry.score||0)+
+        " ";
+
+      const button=document.createElement("button");
+
+      button.className=
+        "danger-button small-button";
+
+      button.textContent="Delete";
+
+      button.onclick=()=>deleteScore(entry);
+
+      row.appendChild(button);
+
+      list.appendChild(row);
+    });
+
+    if(!scores.length){
+
+      list.innerHTML=
+        '<div class="empty">No scores.</div>';
+    }
+
+  }catch(error){
+
+    list.innerHTML=
+      '<div class="empty">Could not load scores.</div>';
+  }
+}
+
+async function deleteScore(entry){
+
+  try{
+
+    const scores=await getLeaderboard();
+
+    const remaining=scores.filter(
+      score=>
+        !(
+          score.name===entry.name &&
+          Number(score.score)===Number(entry.score) &&
+          score.date===entry.date
+        )
+    );
+
+    const response=await fetch(
+      LEADERBOARD_URL,
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          scores:remaining
+        })
+      }
+    );
+
+    if(!response.ok){
+      throw new Error("Delete failed");
+    }
+
+    await loadLeaderboard();
+    await refreshAdminLeaderboard();
+
+  }catch(error){
+
+    alert("Could not delete score.");
+  }
+}
+
+/* =========================================================
+   ADMIN CHAT
+========================================================= */
+
+async function refreshAdminChat(){
+
+  const list=
+    document.getElementById(
+      "adminChatList"
+    );
+
+  const data=await getChatData();
+
+  list.innerHTML="";
+
+  data.messages
+    .slice()
+    .reverse()
+    .forEach(message=>{
+
+      const row=document.createElement("div");
+
+      row.className="admin-row";
+
+      row.textContent=
+        (message.name||"Unknown")+
+        ": "+
+        (message.text||"");
+
+      const button=document.createElement("button");
+
+      button.className=
+        "danger-button small-button";
+
+      button.textContent="Delete";
+
+      button.style.marginTop="6px";
+
+      button.onclick=
+        ()=>deleteSpecificChatMessage(message);
+
+      row.appendChild(
+        document.createElement("br")
+      );
+
+      row.appendChild(button);
+
+      list.appendChild(row);
+    });
+
+  if(!data.messages.length){
+
+    list.innerHTML=
+      '<div class="empty">No chat messages.</div>';
+  }
+}
+
+async function deleteSpecificChatMessage(target){
+
+  try{
+
+    const data=await getChatData();
+
+    const index=data.messages.findIndex(
+      message=>
+        message.date===target.date &&
+        message.name===target.name &&
+        message.text===target.text
+    );
+
+    if(index!==-1){
+      data.messages.splice(index,1);
+    }
+
+    await saveChatData(data);
+
+    await loadChat();
+    await refreshAdminChat();
+
+  }catch(error){}
+}
+
+/* =========================================================
+   SESSION CHECK
+========================================================= */
+
+async function checkAccountSession(){
+
+  if(!currentAccount)return;
+
+  try{
+
+    const accounts=await getAccounts();
+
+    const account=accounts.find(
+      item=>item.id===currentAccount.id
+    );
+
+    if(!account){
+
+      currentAccount=null;
+
+      clearLocalAccount();
+
+      showAccountModal();
+
+      gameStatus.textContent=
+        "🚪 Your account was logged out or deleted.";
+
+      return;
+    }
+
+    if(
+      Number(account.sessionVersion||1)!==
+      Number(currentAccount.sessionVersion||1)
+    ){
+
+      currentAccount=null;
+
+      clearLocalAccount();
+
+      showAccountModal();
+
+      gameStatus.textContent=
+        "🚪 Your account was logged out.";
+
+      return;
+    }
+
+    currentAccount=account;
+
+    updateAccountUI();
+
+  }catch(error){
+    console.warn(error);
+  }
+}
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function escapeHTML(value){
+
+  return String(value)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function formatRemaining(milliseconds){
+
+  let seconds=Math.max(
+    0,
+    Math.ceil(milliseconds/1000)
+  );
+
+  const minutes=Math.floor(seconds/60);
+
+  seconds%=60;
+
+  if(minutes>0){
+    return minutes+"m "+seconds+"s";
+  }
+
+  return seconds+"s";
+}
+
+/* =========================================================
+   ABOUT:BLANK
+========================================================= */
+
+document.getElementById(
+"aboutBlankButton"
+).addEventListener(
+"click",
+()=>{
+
+  const newWindow=
+    window.open(
+      "about:blank",
+      "_blank"
+    );
+
+  if(!newWindow){
+
+    alert(
+      "The browser blocked the new tab. Allow pop-ups for this site and try again."
+    );
+
+    return;
+  }
+
+  try{
+
+    const pageHTML=
+      "<!DOCTYPE html>\n"+
+      document.documentElement.outerHTML;
+
+    newWindow.document.open();
+    newWindow.document.write(pageHTML);
+    newWindow.document.close();
+    newWindow.focus();
+
+  }catch(error){
+
+    newWindow.document.body.innerHTML=
+      "<h2 style='font-family:Arial;color:red'>"+
+      "Could not load the game."+
+      "</h2>";
+  }
+});
+
+/* =========================================================
+   ACCOUNT MODAL
+========================================================= */
+
+createAccountButton.addEventListener(
+"click",
+()=>createAccount(usernameInput.value)
+);
+
+usernameInput.addEventListener(
+"keydown",
+event=>{
+
+  if(event.key==="Enter"){
+
+    event.preventDefault();
+
+    createAccount(
+      usernameInput.value
+    );
+  }
+});
+
+/* =========================================================
+   WARNING
+========================================================= */
+
+document.querySelector(".warning")
+.addEventListener(
+"click",
+()=>{
+
+  alert(
+    "⚠️ NO INNOPOROPRIATE NAMES!\n\n"+
+    "They will get taken down if seen by an admin!"
+  );
+});
+
+/* =========================================================
+   START
+========================================================= */
+
+function startGame(){
+
+  if(gameTimer){
+    clearInterval(gameTimer);
+  }
+
+  gameTimer=setInterval(
+    moveSnake,
+    MOVE_INTERVAL
+  );
+}
+
+async function init(){
+
+  spawnAllOrbs();
+
+  updateShop();
+
+  draw();
+
+  startGame();
+
+  await loadSavedAccount();
+
+  await loadLeaderboard();
+
+  await loadChat();
+
+  setInterval(
+    loadChat,
+    3000
+  );
+
+  setInterval(
+    checkAccountSession,
+    5000
+  );
+}
+
+init();
+</script>
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"579c7aa6bf2046159cc1940ccd902688","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
+```
